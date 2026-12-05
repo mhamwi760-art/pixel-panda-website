@@ -20,6 +20,7 @@
    - pk_... : the numbers in each package card. 0 means "not included" (—).
    - text: wording changed from the dashboard. Each line replaces the
      original English and/or Arabic text with the same name.
+   - tracking: pixel IDs (Meta, Google, TikTok…). Empty = off.
    - colors: your brand colours. The dashboard also writes css/theme.css
      from these, so change them in the dashboard.
    ===================================================================== */
@@ -196,6 +197,17 @@ window.PP_CONFIG =
     "navy": "#101F3C",
     "orange": "#FF681F",
     "black": "#111111"
+  },
+  "tracking": {
+    "meta": "2376941559512390",
+    "ga4": "",
+    "gtm": "",
+    "tiktok": "",
+    "snap": "",
+    "linkedin": "",
+    "pinterest": "",
+    "x": "",
+    "clarity": ""
   }
 }
 /* PP-SETTINGS-END */

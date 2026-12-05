@@ -1,252 +1,243 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>The Panda Paw | Dashboard</title>
+<title>The Panda Paw | Admin</title>
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/svg+xml" href="/assets/share/favicon.svg">
-<link rel="icon" type="image/png" sizes="192x192" href="/assets/share/favicon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
-<!-- The Panda Paw dashboard: edits js/config.js, css/theme.css and images, then publishes them to GitHub.
-     Not linked from the website. Nothing can be changed without a GitHub key that only the owner has. -->
+<!-- The Panda Paw admin panel. Not linked from the website. Nothing can be changed without the owner's GitHub key.
+     Everything is saved as one commit to the website's GitHub repository; GitHub Pages updates the site about a minute later. -->
+<script>
+  (function (d) { var t; try { t = localStorage.getItem("pp-admin-theme"); } catch (e) {}
+    if (!t) t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    d.setAttribute("data-theme", t); })(document.documentElement);
+</script>
 <style>
-  /* brand guidelines v2.0: the old variable names are kept so the rules below stay short */
-  :root { --teal: #101F3C; --teal-d: #0A1530; --turq: #FF681F; --yellow: #FF681F; --coral: #FF681F; --ink: #111111; --ink2: #555B66; --line: #E1E3E8; --mist: #F3F4F6; --bg: #F3F4F6; --card: #fff; --bad: #C2410C; }
-  .btn, .tabs button, .top a, .top button, .card, .pk, .tx, .im, .col, .preview, input[type="text"], input[type="number"], input[type="password"], input[type="email"], textarea, select, .thumb, .preview .pill { border-radius: 0 !important; }
-  .label-o { color: var(--yellow); }
+  :root { --navy: #101F3C; --navy-2: #1C2E55; --orange: #FF681F; --ink: #111111; --bg: #F4F5F8; --card: #FFFFFF; --soft: #F7F8FB; --line: #E3E6EE; --field: #D5DAE5;
+    --text: #111111; --text-2: #4E586C; --good: #1E7A4C; --warn: #9A4A00; --bad: #B3261E; --good-bg: #E6F4EC; --warn-bg: #FFF1E0; --bad-bg: #FCE8E6; --chip: #EEF1F7; --hl: #FFF7E8; --shadow: rgba(16,31,60,.08); color-scheme: light; }
+  [data-theme="dark"] { --bg: #0B1426; --card: #121E36; --soft: #0F1A30; --line: #22324F; --field: #33466B; --text: #E8ECF4; --text-2: #A4B0C6;
+    --good: #6FD19C; --warn: #FFB067; --bad: #FF8A80; --good-bg: #133A2A; --warn-bg: #3D2A12; --bad-bg: #42191A; --chip: #1A2945; --hl: #2C2416; --shadow: rgba(0,0,0,.4); color-scheme: dark; }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: "Montserrat", "Segoe UI", Arial, sans-serif; color: var(--ink); background: var(--bg); font-size: 15px; line-height: 1.5; }
+  html { background: var(--bg); }
+  body { margin: 0; font-family: "Montserrat", "Segoe UI", Arial, sans-serif; color: var(--text); background: var(--bg); font-size: 15px; line-height: 1.5; }
   [dir="rtl"], .ar { font-family: "Tajawal", "Segoe UI", Tahoma, sans-serif; }
-  h1, h2, h3 { margin: 0; line-height: 1.2; }
-  a { color: var(--teal); }
+  h1, h2, h3 { margin: 0; line-height: 1.25; }
+  p { margin: 0; }
+  a { color: inherit; }
   button, input, select, textarea { font: inherit; color: inherit; }
   [hidden] { display: none !important; }
-  .top { position: sticky; top: 0; z-index: 20; background: var(--teal); color: #fff; }
-  .top .in { max-width: 1100px; margin: 0 auto; padding: 12px 18px; display: flex; align-items: center; gap: 14px; }
-  .top img { width: 38px; }
-  .top h1 { font-size: 16px; letter-spacing: .14em; flex: 1; }
-  .top h1 small { display: block; font-size: 11px; letter-spacing: .1em; font-weight: 600; opacity: .75; }
-  .top a, .top button { color: #fff; background: rgba(255,255,255,.12); border: 1.5px solid rgba(255,255,255,.35); border-radius: 999px; padding: 7px 14px; font-weight: 700; font-size: 13px; text-decoration: none; cursor: pointer; }
-  .wrap { max-width: 1100px; margin: 0 auto; padding: 22px 18px 120px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
-  .card h2 { font-size: 19px; margin-bottom: 4px; }
-  .card > p.hint, .hint { color: var(--ink2); font-size: 13.5px; margin: 0 0 14px; }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 999px; padding: 11px 20px; font-weight: 700; cursor: pointer; text-decoration: none; min-height: 44px; }
-  .btn.teal { background: var(--teal); color: #fff; } .btn.teal:hover { background: var(--teal-d); }
-  .btn.yellow { background: var(--yellow); color: var(--ink); }
-  .btn.ghost { background: transparent; border: 1.5px solid var(--line); color: var(--ink); }
-  .btn.small { min-height: 34px; padding: 6px 12px; font-size: 13px; }
-  .btn:disabled { opacity: .55; cursor: default; }
-  label.f { display: block; font-size: 12.5px; font-weight: 700; color: var(--ink2); margin-bottom: 5px; }
-  input[type="text"], input[type="number"], input[type="password"], input[type="email"], textarea, select {
-    width: 100%; padding: 10px 12px; border: 1.5px solid #C5D3D2; border-radius: 10px; background: #fff; font-size: 15px;
+  :focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  /* layout */
+  .shell { display: flex; min-height: 100vh; }
+  .side { flex: 0 0 248px; background: var(--navy); color: #C9D0DF; padding: 22px 14px; display: flex; flex-direction: column; gap: 22px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px; color: #fff; text-decoration: none; }
+  .brand img { width: 40px; }
+  .brand b { font-size: 13px; letter-spacing: .2em; display: block; } .brand small { font-size: 11px; letter-spacing: .12em; color: #8F9AB3; font-weight: 600; }
+  .nav { display: flex; flex-direction: column; gap: 2px; }
+  .nav p { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #7D89A3; font-weight: 700; padding: 14px 12px 6px; }
+  .nav button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: start; padding: 10px 12px; border-radius: 8px; border: 0; background: none; color: #C9D0DF; font-weight: 500; font-size: 14px; cursor: pointer; min-height: 40px; }
+  .nav button:hover { background: rgba(255,255,255,.06); color: #fff; }
+  .nav button[aria-current="page"] { background: var(--navy-2); color: #fff; font-weight: 600; }
+  .nav svg { width: 18px; height: 18px; flex: none; opacity: .85; }
+  .nav .dot { margin-inline-start: auto; width: 8px; height: 8px; border-radius: 50%; background: var(--orange); }
+  .side .live { margin-top: auto; padding: 12px; border-radius: 10px; background: var(--navy-2); font-size: 12px; line-height: 1.6; }
+  .side .live a { color: #fff; font-weight: 600; }
+  .main { flex: 1 1 auto; min-width: 0; padding: 26px clamp(16px, 3vw, 40px) 120px; }
+  .top { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+  .top .k { margin-bottom: 4px; }
+  .top h1 { font-size: 26px; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .btn.menu-btn { display: none; }
+  @media (max-width: 900px) {
+    .shell { display: block; }
+    .side { position: fixed; inset: 0 auto 0 0; z-index: 50; width: 270px; transform: translateX(-105%); transition: transform .2s; height: 100%; }
+    .side.open { transform: none; box-shadow: 0 0 0 100vmax rgba(0,0,0,.45); }
+    .btn.menu-btn { display: inline-flex; }
   }
-  textarea { resize: vertical; min-height: 44px; line-height: 1.45; }
-  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(255,104,31,.25); }
-  .changed { border-color: #E3A92B !important; background: #FFFBEF !important; }
-  .grid { display: grid; gap: 12px; }
-  .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .g6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  @media (max-width: 760px) { .g3, .g6 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 480px) { .g2 { grid-template-columns: 1fr; } }
-  .pk { border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; background: var(--mist); }
-  .pk h3 { font-size: 16px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
-  .pk h3 i { width: 12px; height: 12px; display: inline-block; }
-  /* login */
-  .login { max-width: 560px; margin: 40px auto; }
-  .login ol { padding-inline-start: 20px; margin: 10px 0 18px; } .login li { margin-bottom: 6px; }
-  .status { margin-top: 12px; font-weight: 600; font-size: 14px; min-height: 1.4em; }
-  .status.err { color: var(--bad); } .status.ok { color: var(--teal); }
-  /* tabs */
-  .tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 18px; padding-bottom: 2px; scrollbar-width: none; }
-  .tabs button { flex: none; padding: 10px 16px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; font-size: 14px; cursor: pointer; }
-  .tabs button[aria-selected="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
-  .tabs button .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #E3A92B; margin-inline-start: 6px; vertical-align: middle; }
-  /* text editor */
-  .tx-tools { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-  .tx-tools input { flex: 1 1 240px; } .tx-tools select { flex: 0 1 200px; width: auto; }
-  .tx { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: #fff; }
-  .tx.is-changed { border-color: #E3A92B; background: #FFFCF3; }
-  .tx-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; color: var(--ink2); }
-  .tx-head b { color: var(--teal); }
+
+  /* pieces */
+  .k { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  .card > h2 { font-size: 17px; margin-bottom: 4px; }
+  .hint { color: var(--text-2); font-size: 13.5px; margin-bottom: 14px; }
+  .small { font-size: 12.5px; color: var(--text-2); }
+  .grid { display: grid; gap: 14px; }
+  .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } .g6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  @media (max-width: 1100px) { .g4, .g6 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .g2, .g3, .g4 { grid-template-columns: 1fr; } }
+  .cols { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .cols > * { min-width: 0; }
+  .stat { margin-bottom: 0; }
+  .stat .v { font-size: 32px; font-weight: 700; margin: 8px 0 2px; }
+  .stat .v small { font-size: 15px; color: var(--text-2); font-weight: 600; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--field); border-radius: 8px; padding: 9px 16px; font-weight: 600; font-size: 14px; cursor: pointer; text-decoration: none; min-height: 42px; background: var(--card); color: var(--text); }
+  .btn:hover { border-color: var(--text-2); }
+  .btn.primary { background: var(--orange); border-color: var(--orange); color: #111; font-weight: 700; }
+  .btn.primary:hover { background: #ff7c3c; }
+  .btn.dark { background: var(--navy); border-color: var(--navy); color: #fff; }
+  [data-theme="dark"] .btn.dark { background: #2A3D66; border-color: #2A3D66; }
+  .btn.sm { min-height: 34px; padding: 5px 12px; font-size: 13px; }
+  .btn.link { border: 0; background: none; padding: 0; min-height: 0; text-decoration: underline; font-weight: 700; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  label.f { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  label.f .n { float: inline-end; font-weight: 500; color: var(--text-2); }
+  label.f .n.bad { color: var(--bad); }
+  input[type="text"], input[type="number"], input[type="password"], input[type="email"], input[type="url"], input[type="search"], textarea, select {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--field); border-radius: 8px; background: var(--card); font-size: 14.5px; }
+  textarea { resize: vertical; line-height: 1.5; }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px rgba(255,104,31,.22); }
+  .changed { border-color: #E3A92B !important; background: var(--hl) !important; }
+  .code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.55; tab-size: 2; white-space: pre; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .pill.good { background: var(--good-bg); color: var(--good); } .pill.warn { background: var(--warn-bg); color: var(--warn); } .pill.bad { background: var(--bad-bg); color: var(--bad); } .pill.info { background: var(--chip); color: var(--text-2); }
+  .good { color: var(--good); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+  .row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding: 13px 0; border-top: 1px solid var(--line); }
+  .row:first-of-type { border-top: 0; }
+  .row .grow { flex: 1 1 260px; min-width: 0; }
+  .empty { padding: 18px; text-align: center; color: var(--text-2); border: 1px dashed var(--field); border-radius: 10px; }
+  .loading { text-align: center; padding: 80px 0; color: var(--text-2); font-weight: 600; }
+  .ring { flex: none; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tabs button { padding: 8px 14px; border-radius: 99px; border: 1px solid var(--field); background: var(--card); font-weight: 600; font-size: 13.5px; cursor: pointer; min-height: 38px; }
+  .tabs button[aria-selected="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+  [data-theme="dark"] .tabs button[aria-selected="true"] { background: #2A3D66; border-color: #2A3D66; }
+  .list-pages { display: flex; flex-direction: column; gap: 2px; }
+  .list-pages button { display: flex; justify-content: space-between; gap: 8px; text-align: start; padding: 10px 10px; border: 0; border-radius: 8px; background: none; cursor: pointer; font-size: 14px; min-height: 40px; }
+  .list-pages button[aria-current="true"] { background: var(--chip); font-weight: 700; }
+  .serp { border: 1px solid var(--line); border-radius: 10px; padding: 14px; background: var(--soft); }
+  .serp .t { color: #1A0DAB; font-size: 17px; line-height: 1.3; } [data-theme="dark"] .serp .t { color: #8AB4F8; }
+  .serp .u { color: var(--good); font-size: 13px; margin: 2px 0; } .serp .d { color: var(--text-2); font-size: 13.5px; }
+  .checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; }
+  .checks li { display: flex; gap: 8px; align-items: flex-start; }
+  .checks li b { flex: none; width: 16px; text-align: center; }
+  .social { border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .social .v { font-size: 22px; font-weight: 700; }
+  .social.off { border-style: dashed; color: var(--text-2); }
+  /* text editor (from the old dashboard) */
+  .tx { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+  .tx.is-changed { border-color: #E3A92B; background: var(--hl); }
+  .tx-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; color: var(--text-2); }
   .tx .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   @media (max-width: 700px) { .tx .pair { grid-template-columns: 1fr; } }
-  .more-row { text-align: center; margin-top: 10px; }
-  /* images */
+  .pk { border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 12px; background: var(--soft); }
+  .pk h3 { font-size: 15px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .pk h3 i { width: 12px; height: 12px; display: inline-block; border-radius: 3px; }
   .imgs { display: grid; gap: 10px; }
-  .im { display: grid; grid-template-columns: 96px 1fr auto; gap: 12px; align-items: center; border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: #fff; }
-  .im.is-changed { border-color: #E3A92B; background: #FFFCF3; }
-  .thumb { width: 96px; height: 96px; border-radius: 10px; background: var(--mist) center / cover no-repeat; border: 1.5px dashed #9DB5B4; display: grid; place-items: center; color: var(--ink2); font-size: 11px; text-align: center; overflow: hidden; }
-  .thumb.has { border-style: solid; border-color: var(--line); }
-  .thumb.contain { background-size: contain; }
-  .im .acts { display: flex; flex-direction: column; gap: 6px; }
-  .im .acts .row { display: flex; gap: 6px; }
-  @media (max-width: 600px) { .im { grid-template-columns: 72px 1fr; } .thumb { width: 72px; height: 72px; } .im .acts { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; } }
-  /* colours */
-  .cols { display: grid; gap: 10px; }
-  .col { display: grid; grid-template-columns: 56px 1fr 120px; gap: 12px; align-items: center; border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: #fff; }
-  .col input[type="color"] { width: 56px; height: 44px; border: 0; padding: 0; background: none; cursor: pointer; }
-  .col small { display: block; color: var(--ink2); font-size: 12.5px; }
-  .preview { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); margin-top: 14px; }
-  .preview .bar { padding: 12px 14px; color: #fff; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
-  .preview .body { padding: 16px 14px; background: #fff; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-  .preview .pill { padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: 13px; }
-  .preview .sq { width: 26px; height: 26px; }
+  .im { display: grid; grid-template-columns: 88px 1fr auto; gap: 12px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+  .im.is-changed { border-color: #E3A92B; background: var(--hl); }
+  .thumb { width: 88px; height: 88px; border-radius: 8px; background: var(--soft) center / cover no-repeat; border: 1px dashed var(--field); display: grid; place-items: center; color: var(--text-2); font-size: 11px; text-align: center; overflow: hidden; }
+  .thumb.has { border-style: solid; border-color: var(--line); } .thumb.contain { background-size: contain; }
+  .im .acts { display: flex; flex-direction: column; gap: 6px; } .im .acts .r { display: flex; gap: 6px; flex-wrap: wrap; }
+  @media (max-width: 640px) { .im { grid-template-columns: 64px 1fr; } .thumb { width: 64px; height: 64px; } .im .acts { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; } }
+  .colrow { display: grid; grid-template-columns: 56px 1fr 120px; gap: 12px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+  .colrow input[type="color"] { width: 56px; height: 44px; border: 0; padding: 0; background: none; cursor: pointer; }
+  .provider { border: 1px solid var(--field); border-radius: 10px; padding: 14px; background: var(--card); text-align: start; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+  .provider[aria-pressed="true"] { border: 2px solid var(--orange); padding: 13px; }
+  .chart { width: 100%; height: 170px; }
   /* save bar */
-  .savebar { position: fixed; inset-inline: 0; bottom: 0; z-index: 30; background: #fff; border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgba(0,40,40,.08); }
-  .savebar .in { max-width: 1100px; margin: 0 auto; padding: 12px 18px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .savebar .msg { flex: 1 1 220px; font-weight: 600; font-size: 14px; }
-  .savebar .msg.has { color: #9A6A00; }
-  .savebar .msg.ok { color: var(--teal); }
-  .savebar .msg.err { color: var(--bad); }
-  .loading { text-align: center; padding: 60px 0; color: var(--ink2); font-weight: 600; }
-  @media (max-width: 600px) {
-    .savebar .in { padding: 10px 14px; gap: 8px; }
-    .savebar .msg { flex-basis: 100%; font-size: 12.5px; }
-    .savebar .btn { flex: 1; min-height: 40px; }
-    .top .in { padding: 10px 14px; gap: 8px; }
-    .top a, .top button { padding: 6px 10px; font-size: 12px; }
-  }
+  .savebar { position: fixed; inset-inline: 248px 0; bottom: 0; z-index: 40; background: var(--card); border-top: 1px solid var(--line); box-shadow: 0 -8px 24px var(--shadow); }
+  @media (max-width: 900px) { .savebar { inset-inline: 0; } }
+  .savebar .in { padding: 12px clamp(16px, 3vw, 40px); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .savebar .msg { flex: 1 1 240px; font-weight: 600; font-size: 14px; }
+  @media (max-width: 600px) { .savebar .in { padding: 8px 12px; gap: 8px; } .savebar .msg { flex-basis: 100%; font-size: 12.5px; } .savebar .btn { flex: 1; min-height: 38px; } .main { padding-bottom: 150px; } }
+  .savebar .msg.has { color: var(--warn); } .savebar .msg.ok { color: var(--good); } .savebar .msg.err { color: var(--bad); }
+  /* login */
+  .login { max-width: 560px; margin: 8vh auto; padding: 0 16px; }
+  .login ol { padding-inline-start: 20px; margin: 10px 0 18px; } .login li { margin-bottom: 6px; }
+  .status { margin-top: 12px; font-weight: 600; font-size: 14px; min-height: 1.4em; }
+  .status.err { color: var(--bad); }
 </style>
 </head>
 <body>
-<header class="top"><div class="in">
-  <img src="assets/logo/the-panda-paw-logo-white.svg" alt="">
-  <h1>THE PANDA PAW<small>DASHBOARD</small></h1>
-  <a href="./" target="_blank" rel="noopener">View site ↗</a>
-  <button type="button" id="logout" hidden>Log out</button>
-</div></header>
 
 <!-- ============ LOGIN ============ -->
-<main class="wrap" id="loginView">
-  <div class="card login">
-    <h2>Log in to edit your website</h2>
-    <p class="hint">The dashboard saves your changes straight to your GitHub, and the live site updates about a minute later. To log in, paste your GitHub key. You only do this once per device.</p>
+<main class="login" id="loginView">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span class="k">The Panda Paw · Admin</span><button class="btn sm" type="button" data-theme-toggle>Dark mode</button></div>
+    <h1 style="font-size:22px;margin-bottom:8px">Log in to manage your website</h1>
+    <p class="hint">Your changes are saved straight to your website's GitHub, and the live site updates about a minute later. Paste your GitHub key to log in. You only do this once per device.</p>
     <details>
       <summary><b>How to create your key (one time, about 2 minutes)</b></summary>
       <ol>
         <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com → Settings → Fine-grained tokens → Generate new token</a> (signed in as <b>mhamwi760-art</b>).</li>
-        <li><b>Token name:</b> The Panda Paw dashboard. <b>Expiration:</b> pick a date (for example 1 year).</li>
-        <li><b>Repository access:</b> choose <b>Only select repositories</b> and select <b>pixel-panda-website</b>.</li>
-        <li><b>Permissions → Repository permissions → Contents:</b> choose <b>Read and write</b>.</li>
+        <li><b>Token name:</b> The Panda Paw admin. <b>Expiration:</b> pick a date (for example 1 year).</li>
+        <li><b>Repository access:</b> <b>Only select repositories</b> → <b>pixel-panda-website</b>.</li>
+        <li><b>Repository permissions:</b> <b>Contents: Read and write</b>, and <b>Issues: Read and write</b> (for bug reports).</li>
         <li>Press <b>Generate token</b>, copy it (it starts with <code>github_pat_</code>) and paste it below.</li>
       </ol>
-      <p class="hint">Keep the key private, like a password. It can only change this one website. If you ever lose a device, delete the key on that same GitHub page.</p>
+      <p class="hint">Keep the key private, like a password. It can only change this one website. If you lose a device, delete the key on that GitHub page.</p>
     </details>
     <label class="f" for="token" style="margin-top:14px">GitHub key</label>
     <input type="password" id="token" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
-    <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap">
-      <button class="btn teal" type="button" id="loginBtn">Log in</button>
-    </div>
+    <div style="margin-top:12px"><button class="btn primary" type="button" id="loginBtn">Log in</button></div>
     <p class="status" id="loginStatus" role="status"></p>
   </div>
 </main>
 
-<!-- ============ DASHBOARD ============ -->
-<main class="wrap" id="appView" hidden>
-  <div class="loading" id="loading">Loading your website…</div>
-  <div id="app" hidden>
-    <nav class="tabs" role="tablist" aria-label="Sections">
-      <button type="button" role="tab" data-tab="packages" aria-selected="true">Packages</button>
-      <button type="button" role="tab" data-tab="contact" aria-selected="false">Contact</button>
-      <button type="button" role="tab" data-tab="text" aria-selected="false">Text</button>
-      <button type="button" role="tab" data-tab="images" aria-selected="false">Images</button>
-      <button type="button" role="tab" data-tab="colors" aria-selected="false">Colours</button>
+<!-- ============ APP ============ -->
+<div class="shell" id="appView" hidden>
+  <aside class="side" id="side">
+    <a class="brand" href="./" target="_blank" rel="noopener"><img src="assets/logo/the-panda-paw-logo-white.svg" alt=""><span><b>PANDA PAW</b><small>ADMIN</small></span></a>
+    <nav class="nav" aria-label="Admin sections">
+      <button type="button" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Dashboard</button>
+      <p>Website</p>
+      <button type="button" data-view="pages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8 13h8M8 17h6"/></svg>Pages &amp; content</button>
+      <button type="button" data-view="seo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>SEO</button>
+      <button type="button" data-view="media"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/></svg>Media</button>
+      <p>Care</p>
+      <button type="button" data-view="health"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Health &amp; issues</button>
+      <button type="button" data-view="bugs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="7" width="10" height="14" rx="5"/><path d="M12 7V4M4 13h3M17 13h3M5 19l2.5-2M19 19l-2.5-2M5 7l2.5 2M19 7l-2.5 2"/></svg>Bug reports</button>
+      <button type="button" data-view="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>History &amp; undo</button>
+      <p>Connections</p>
+      <button type="button" data-view="tracking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg>Pixels &amp; tracking</button>
+      <button type="button" data-view="payments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Payments</button>
+      <button type="button" data-view="social"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Social media</button>
+      <p>Settings</p>
+      <button type="button" data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Brand &amp; settings</button>
     </nav>
+    <div class="live">Live site<br><a href="https://thepandapaw.com" target="_blank" rel="noopener">thepandapaw.com ↗</a><br><span id="lastPub">…</span></div>
+  </aside>
 
-    <section data-panel="packages">
-      <div class="card">
-        <h2>Social media packages</h2>
-        <p class="hint">Numbers shown on each package card. Put <b>0</b> for "not included" (shows —). Prices are not shown on the website: every package has a "Request a quote" button.</p>
-        <div id="socialPk"></div>
+  <main class="main" id="main">
+    <div class="top">
+      <div><p class="k" id="crumb">Admin</p><h1 id="viewTitle">Dashboard</h1></div>
+      <div class="tools">
+        <button class="btn sm menu-btn" type="button" id="menuBtn" aria-controls="side" aria-expanded="false">Menu</button>
+        <button class="btn sm" type="button" data-theme-toggle>Dark mode</button>
+        <button class="btn sm" type="button" id="logout">Log out</button>
       </div>
-      <div class="card">
-        <h2>Branding packages</h2>
-        <p class="hint">How many logo concepts each branding package includes.</p>
-        <div id="brandPk"></div>
-      </div>
-    </section>
-
-    <section data-panel="contact" hidden>
-      <div class="card">
-        <h2>Contact details</h2>
-        <p class="hint">Used for the Instagram buttons, the floating Instagram bubble and the Contact page. Requests are emailed to the address below; visitors never see it.</p>
-        <div class="grid g2">
-          <div><label class="f" for="c-ig">Instagram handle</label><input type="text" id="c-ig" placeholder="@thepandapaw.official"></div>
-          <div><label class="f" for="c-mail">Email that receives requests (never shown to clients)</label><input type="email" id="c-mail"></div>
-          <div><label class="f" for="c-w3f">Web3Forms key (backup form service, optional)</label><input type="text" id="c-w3f" spellcheck="false"></div>
-        </div>
-      </div>
-    </section>
-
-    <section data-panel="text" hidden>
-      <div class="card">
-        <h2>Text on the website</h2>
-        <p class="hint">Every sentence on the site, in English and Arabic. Change what you need; changed lines are highlighted. Words between <code>&lt;em&gt;</code> and <code>&lt;/em&gt;</code> show in orange on the site, keep those tags around the words you want highlighted.</p>
-        <div class="tx-tools">
-          <input type="text" id="txSearch" placeholder="Search text, e.g. free designs">
-          <select id="txPage" aria-label="Page">
-            <option value="">All pages</option>
-            <option value="Home">Home</option>
-            <option value="About">About</option>
-            <option value="Packages">Packages</option>
-            <option value="Branding">Branding</option>
-            <option value="Work">Work</option>
-            <option value="Contact">Contact</option>
-            <option value="Menu &amp; footer">Menu &amp; footer</option>
-            <option value="changed">Only changed lines</option>
-          </select>
-        </div>
-        <div id="txList"></div>
-        <div class="more-row"><button class="btn ghost small" type="button" id="txMore" hidden>Show more</button></div>
-      </div>
-    </section>
-
-    <section data-panel="images" hidden>
-      <div class="card">
-        <h2>Portfolio: social media</h2>
-        <p class="hint">Shown on the Work page (the first 3 also on Home). Photos are resized automatically for the web. Use ↑ ↓ to change the order.</p>
-        <div class="imgs" id="folio1"></div>
-        <button class="btn ghost small" type="button" data-add="portfolio" style="margin-top:10px">+ Add a gallery item</button>
-      </div>
-      <div class="card">
-        <h2>Portfolio: branding</h2>
-        <p class="hint">Shown on Branding and on the Work page, under a "Branding" filter.</p>
-        <div class="imgs" id="folio2"></div>
-        <button class="btn ghost small" type="button" data-add="portfolio_branding" style="margin-top:10px">+ Add a gallery item</button>
-      </div>
-      <div class="card">
-        <h2>Link preview picture</h2>
-        <p class="hint">The picture shown when someone shares your website link. Use 1200 × 630. The logo is not editable here, to protect the brand files.</p>
-        <div class="imgs" id="sitePics"></div>
-      </div>
-    </section>
-
-    <section data-panel="colors" hidden>
-      <div class="card">
-        <h2>Brand colours</h2>
-        <p class="hint">The three brand colours from the brand guidelines (version 2.0). Changing them updates the whole site, in light and dark mode. Use <b>Reset</b> to go back to the brand colours.</p>
-        <div class="cols" id="cols"></div>
-        <div class="preview" id="preview" aria-hidden="true">
-          <div class="bar" id="pvBar"><span>THE PANDA PAW</span><span class="pill" id="pvBtn">Contact us</span></div>
-          <div class="body"><b id="pvText" style="font-size:18px">Monthly packages</b><span class="pill" id="pvTeal">Request a quote →</span><i class="sq" id="pvQ"></i><i class="sq" id="pvY"></i><i class="sq" id="pvC"></i></div>
-        </div>
-        <button class="btn ghost small" type="button" id="colReset" style="margin-top:12px">Reset to original colours</button>
-      </div>
-    </section>
-  </div>
-</main>
+    </div>
+    <div class="loading" id="loading">Loading your website…</div>
+    <div id="views" hidden>
+      <section data-v="dashboard"></section>
+      <section data-v="pages" hidden></section>
+      <section data-v="seo" hidden></section>
+      <section data-v="media" hidden></section>
+      <section data-v="health" hidden></section>
+      <section data-v="bugs" hidden></section>
+      <section data-v="history" hidden></section>
+      <section data-v="tracking" hidden></section>
+      <section data-v="payments" hidden></section>
+      <section data-v="social" hidden></section>
+      <section data-v="settings" hidden></section>
+    </div>
+  </main>
+</div>
 
 <div class="savebar" id="saveBar" hidden><div class="in">
   <span class="msg" id="saveMsg" role="status" aria-live="polite">No changes yet.</span>
-  <button class="btn ghost" type="button" id="discard" disabled>Discard</button>
-  <button class="btn yellow" type="button" id="save" disabled>Save &amp; publish</button>
+  <button class="btn" type="button" id="discard" disabled>Discard</button>
+  <button class="btn primary" type="button" id="save" disabled>Save &amp; publish</button>
 </div></div>
 
 <script src="js/prerender.js?v=2"></script>
-<script src="js/admin.js?v=5"></script>
+<script src="js/admin.js?v=6"></script>
 </body>
 </html>
