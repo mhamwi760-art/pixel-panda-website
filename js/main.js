@@ -637,7 +637,7 @@
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (res) {
         var ok = res.ok && (res.j.success === true || res.j.success === "true");
-        if (ok) { form.reset(); if (sel && plan) sel.value = "custom"; renderPlan(); setStatus(t("js.sent"), "ok"); return; }
+        if (ok) { try { document.dispatchEvent(new CustomEvent("pp:lead", { detail: { interest: interest } })); } catch (e) {} form.reset(); if (sel && plan) sel.value = "custom"; renderPlan(); setStatus(t("js.sent"), "ok"); return; }
         setStatus(/activat/i.test(res.j.message || "") ? t("js.activate") : t("js.failed"), "err");
       })
       .catch(function () { setStatus(t("js.failed"), "err"); })
