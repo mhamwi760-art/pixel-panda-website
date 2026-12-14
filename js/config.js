@@ -208,6 +208,11 @@ window.PP_CONFIG =
     "pinterest": "",
     "x": "",
     "clarity": ""
+  },
+  "social": {
+    "instagram": "https://www.instagram.com/thepandapaw.official/",
+    "linkedin": "https://www.linkedin.com/company/145534317/",
+    "pinterest": "https://www.pinterest.com/thepandapaw/"
   }
 }
 /* PP-SETTINGS-END */
