@@ -51,7 +51,7 @@
     { k: "instagram", name: "Instagram", ph: "https://www.instagram.com/thepandapaw.official/", px: "meta", ins: "https://business.facebook.com/latest/insights/overview/?business_id=1494572667077943", auto: true },
     { k: "facebook", name: "Facebook", ph: "https://www.facebook.com/…", px: "meta", ins: "https://business.facebook.com/latest/insights/overview/?business_id=1494572667077943", auto: true },
     { k: "tiktok", name: "TikTok", ph: "https://www.tiktok.com/@…", px: "tiktok", ins: "https://www.tiktok.com/tiktokstudio/analytics" },
-    { k: "linkedin", name: "LinkedIn", ph: "https://www.linkedin.com/company/…", px: "linkedin", ins: "https://www.linkedin.com/company/" },
+    { k: "linkedin", name: "LinkedIn", ph: "https://www.linkedin.com/company/…", px: "linkedin", ins: "https://www.linkedin.com/company/145534317/admin/analytics/visitors/" },
     { k: "pinterest", name: "Pinterest", ph: "https://www.pinterest.com/…", px: "pinterest", ins: "https://analytics.pinterest.com/", auto: true },
     { k: "snapchat", name: "Snapchat", ph: "https://www.snapchat.com/add/…", px: "snap", ins: "https://profile.snapchat.com/" },
     { k: "x", name: "X (Twitter)", ph: "https://x.com/…", px: "x", ins: "https://analytics.x.com/" },
