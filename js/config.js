@@ -200,7 +200,7 @@ window.PP_CONFIG =
   },
   "tracking": {
     "meta": "2376941559512390",
-    "ga4": "",
+    "ga4": "G-6M2HDD65W1",
     "gtm": "",
     "tiktok": "",
     "snap": "",

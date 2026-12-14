@@ -46,17 +46,29 @@
     { k: "x", name: "X (Twitter) Pixel", re: /^[a-z0-9]{4,12}$/i, ph: "Pixel ID", help: "https://ads.x.com/", where: "X Ads → Tools → Events manager → Pixel ID", events: "Page view" },
     { k: "clarity", name: "Microsoft Clarity (heatmaps)", re: /^[a-z0-9]{6,14}$/i, ph: "Project ID", help: "https://clarity.microsoft.com/", where: "Clarity → Settings → Overview → Project ID", events: "Recordings and heatmaps" }
   ];
+  /* px = the website pixel that belongs to this platform; ins = the platform's own insights page; auto = filled daily by the GitHub Action */
   var SOCIAL = [
-    { k: "instagram", name: "Instagram", ph: "https://www.instagram.com/thepandapaw.official/" },
-    { k: "facebook", name: "Facebook", ph: "https://www.facebook.com/…" },
-    { k: "tiktok", name: "TikTok", ph: "https://www.tiktok.com/@…" },
-    { k: "linkedin", name: "LinkedIn", ph: "https://www.linkedin.com/company/…" },
-    { k: "pinterest", name: "Pinterest", ph: "https://www.pinterest.com/…" },
-    { k: "snapchat", name: "Snapchat", ph: "https://www.snapchat.com/add/…" },
-    { k: "x", name: "X (Twitter)", ph: "https://x.com/…" },
-    { k: "youtube", name: "YouTube", ph: "https://www.youtube.com/@…" },
-    { k: "whatsapp", name: "WhatsApp", ph: "https://wa.me/965…" }
+    { k: "instagram", name: "Instagram", ph: "https://www.instagram.com/thepandapaw.official/", px: "meta", ins: "https://business.facebook.com/latest/insights/overview/?business_id=1494572667077943", auto: true },
+    { k: "facebook", name: "Facebook", ph: "https://www.facebook.com/…", px: "meta", ins: "https://business.facebook.com/latest/insights/overview/?business_id=1494572667077943", auto: true },
+    { k: "tiktok", name: "TikTok", ph: "https://www.tiktok.com/@…", px: "tiktok", ins: "https://www.tiktok.com/tiktokstudio/analytics" },
+    { k: "linkedin", name: "LinkedIn", ph: "https://www.linkedin.com/company/…", px: "linkedin", ins: "https://www.linkedin.com/company/" },
+    { k: "pinterest", name: "Pinterest", ph: "https://www.pinterest.com/…", px: "pinterest", ins: "https://analytics.pinterest.com/", auto: true },
+    { k: "snapchat", name: "Snapchat", ph: "https://www.snapchat.com/add/…", px: "snap", ins: "https://profile.snapchat.com/" },
+    { k: "x", name: "X (Twitter)", ph: "https://x.com/…", px: "x", ins: "https://analytics.x.com/" },
+    { k: "youtube", name: "YouTube", ph: "https://www.youtube.com/@…", ins: "https://studio.youtube.com/channel/analytics" },
+    { k: "whatsapp", name: "WhatsApp", ph: "https://wa.me/965…", ins: "https://business.facebook.com/latest/whatsapp_manager/" }
   ];
+  function fmt(n) { return n == null || n === "" ? "–" : Number(n).toLocaleString("en"); }
+  function pixelOn(k) { var x = PIXELS.filter(function (p) { return p.k === k; })[0], v = k ? (S.cfg.tracking[k] || "").trim() : ""; return !!(x && v && x.re.test(v)); }
+  function spark(hist) {                                    // tiny follower trend line
+    var pts = hist.slice(-30).map(function (x) { return +x.n || 0; }); if (pts.length < 2) return null;
+    var mn = Math.min.apply(null, pts), mx = Math.max.apply(null, pts), w = 120, ht = 28, d = mx - mn || 1;
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("viewBox", "0 0 " + w + " " + ht); svg.setAttribute("width", w); svg.setAttribute("height", ht); svg.setAttribute("aria-hidden", "true");
+    var pl = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+    pl.setAttribute("points", pts.map(function (v, i) { return (i * w / (pts.length - 1)).toFixed(1) + "," + (ht - 3 - (v - mn) / d * (ht - 6)).toFixed(1); }).join(" "));
+    pl.setAttribute("fill", "none"); pl.setAttribute("stroke", "var(--accent, #FF681F)"); pl.setAttribute("stroke-width", "2"); pl.setAttribute("stroke-linejoin", "round");
+    svg.appendChild(pl); return svg;
+  }
   var PROVIDERS = [
     { k: "tap", name: "Tap Payments", url: "https://www.tap.company/", note: "KNET, cards, Apple Pay. Popular in Kuwait." },
     { k: "myfatoorah", name: "MyFatoorah", url: "https://www.myfatoorah.com/", note: "KNET, cards, Apple Pay, invoices by link." },
@@ -351,7 +363,7 @@
       else if (info.desc.length > 160) add({ sev: "warn", title: p.name + ": search description is " + info.desc.length + " characters (max 160)", go: "seo", page: p.path });
       if (!info.h1) add({ sev: "bad", title: p.name + ": no main heading (H1)", go: "pages", page: p.path });
       if (info.noAlt) add({ sev: "bad", title: p.name + ": " + info.noAlt + " image(s) without a description (alt)", detail: "Descriptions are written from the file names. You can edit them in Page code.", safe: true, fixLabel: "Fix", fix: function () { fixAlt(p); } });
-      if (!/js\/tracking\.js/.test(t)) add({ sev: "bad", title: p.name + ": pixels are not loaded on this page", safe: true, fixLabel: "Fix", fix: function () { S.pages[p.path].text = S.pages[p.path].text.replace(/(<script src="js\/main\.js[^"]*"><\/script>)/, '$1\n<script src="js/tracking.js?v=1"></script>'); } });
+      if (!/js\/tracking\.js/.test(t)) add({ sev: "bad", title: p.name + ": pixels are not loaded on this page", safe: true, fixLabel: "Fix", fix: function () { S.pages[p.path].text = S.pages[p.path].text.replace(/(<script src="js\/main\.js[^"]*"><\/script>)/, '$1\n<script src="js/tracking.js?v=2"></script>'); } });
       if (!/name="p:domain_verify"/.test(t)) add({ sev: "warn", title: p.name + ": Pinterest website claim tag is missing", detail: "Keep the p:domain_verify tag in the page head.", go: "pages", page: p.path });
       var cv = (/js\/config\.js\?v=([\w.-]+)/.exec(t) || [])[1]; if (cv) cfgVersions[p.path] = cv;
       var doc = pageDoc(p), seen = {};
@@ -448,8 +460,10 @@
       if (!url) return h("div", { class: "social off" }, [h("b", { text: s.name }), h("span", { class: "small", text: "Not added" }), btn("Add", function () { go("social"); }, "link sm")]);
       var diff = last && prev ? last.n - prev.n : null;
       return h("div", { class: "social" }, [h("a", { href: url, target: "_blank", rel: "noopener", style: "font-weight:700;text-decoration:none" }, [s.name + " ↗"]),
-        h("span", { class: "v", text: last ? Number(last.n).toLocaleString("en") : "–" }),
-        h("span", { class: "small " + (diff > 0 ? "good" : ""), text: last ? (diff != null ? (diff >= 0 ? "+" : "") + diff + " since " + prev.d : "followers · " + last.d) : "Add follower count" })]);
+        h("span", { class: "v", text: last ? fmt(last.n) : "–" }),
+        h("span", { class: "small " + (diff > 0 ? "good" : ""), text: last ? (diff != null ? (diff >= 0 ? "+" : "") + diff + " since " + prev.d : "followers · " + last.d) : "Add follower count" }),
+        last && (last.v != null || last.e != null) ? h("span", { class: "small", text: fmt(last.v) + " views · " + fmt(last.e) + " interactions" }) : null,
+        s.px ? h("span", { class: "small " + (pixelOn(s.px) ? "good" : ""), text: (pixelOn(s.px) ? "● " : "○ ") + "Pixel " + (pixelOn(s.px) ? "on" : "off") }) : null]);
     });
     box.appendChild(card("Social media", null, [h("div", { class: "grid g6", style: "grid-template-columns:repeat(auto-fill,minmax(150px,1fr))" }, socialCards)]));
     box.appendChild(h("div", { class: "grid g3" }, [
@@ -958,21 +972,52 @@
      ===================================================================== */
   function renderSocial() {
     var box = panel("social"), today = new Date().toISOString().slice(0, 10);
+    var lastOf = function (k) { var a = S.stats[k] || []; return a[a.length - 1]; };
+    var withData = SOCIAL.filter(function (x) { return lastOf(x.k); });
+    var sum = function (f) { return withData.reduce(function (t, x) { return t + (+lastOf(x.k)[f] || 0); }, 0); };
+    var best = withData.slice().sort(function (a, b) { return (+lastOf(b.k).v || 0) - (+lastOf(a.k).v || 0); })[0];
+    var pixOn = PIXELS.filter(function (x) { return pixelOn(x.k); }).map(function (x) { return x.name.split(" (")[0]; });
+    var auto = (S.stats._auto || {});
+    box.appendChild(h("div", { class: "grid g4", style: "margin-bottom:16px" }, [
+      card(null, null, [h("p", { class: "k", text: "Followers" }), h("p", { class: "v", text: fmt(sum("n")) }), h("p", { class: "small", text: withData.length + " platforms counted" })], "stat"),
+      card(null, null, [h("p", { class: "k", text: "Views · 28 days" }), h("p", { class: "v", text: fmt(sum("v")) }), h("p", { class: "small", text: best && lastOf(best.k).v ? "Best: " + best.name : "No views yet" })], "stat"),
+      card(null, null, [h("p", { class: "k", text: "Interactions · 28 days" }), h("p", { class: "v", text: fmt(sum("e")) }), h("p", { class: "small", text: "Likes, comments, shares, saves" })], "stat"),
+      card(null, null, [h("p", { class: "k", text: "Website pixels" }), h("p", { class: "v", text: String(pixOn.length) }), h("p", { class: "small", text: pixOn.length ? pixOn.join(", ") : "None yet" })], "stat")
+    ]));
+
     var rows = SOCIAL.map(function (s) {
       var inp = h("input", { type: "url", placeholder: s.ph, spellcheck: "false", "aria-label": s.name + " link" });
       bindText(inp, function () { return S.cfg.social[s.k] || ""; }, function (v) { if (v) S.cfg.social[s.k] = v; else delete S.cfg.social[s.k]; }, function () { return (S.orig.social || {})[s.k] || ""; }, function (v) { return v.trim(); });
-      var hist = S.stats[s.k] || [], last = hist[hist.length - 1];
-      var n = h("input", { type: "number", min: "0", placeholder: last ? String(last.n) : "Followers", "aria-label": s.name + " followers today", style: "width:130px" });
-      n.addEventListener("change", function () {
-        var v = Math.round(+n.value); if (!(v >= 0) || n.value === "") return;
-        var arr = (S.stats[s.k] = (S.stats[s.k] || []).filter(function (x) { return x.d !== today; })); arr.push({ d: today, n: v }); if (arr.length > 60) arr.shift();
-        refresh(); renderDashboard();
-      });
-      return h("div", { class: "row" }, [h("b", { style: "flex:0 0 120px", text: s.name }), h("div", { style: "flex:1 1 280px" }, [inp]), h("div", {}, [n]),
-        h("span", { class: "small", style: "flex:0 0 160px", text: last ? Number(last.n).toLocaleString("en") + " on " + last.d : "No count yet" })]);
+      var hist = S.stats[s.k] || [], last = hist[hist.length - 1], prev = hist[hist.length - 2];
+      function num(f, ph, label) {
+        var n = h("input", { type: "number", min: "0", placeholder: last && last[f] != null ? String(last[f]) : ph, "aria-label": s.name + " " + label, style: "width:124px" });
+        n.addEventListener("change", function () {
+          var v = Math.round(+n.value); if (!(v >= 0) || n.value === "") return;
+          var arr = (S.stats[s.k] = S.stats[s.k] || []), t = arr.filter(function (x) { return x.d === today; })[0];
+          if (!t) { t = { d: today, n: last ? last.n : 0 }; arr.push(t); if (arr.length > 90) arr.shift(); }
+          t[f] = v; delete t.src; refresh(); renderDashboard(); renderSocial();
+        });
+        return n;
+      }
+      var diff = last && prev ? last.n - prev.n : null;
+      return h("div", { class: "row", style: "align-items:flex-start" }, [
+        h("div", { style: "flex:0 0 130px" }, [h("b", { text: s.name }),
+          s.px ? h("p", { class: "small " + (pixelOn(s.px) ? "good" : "") }, [(pixelOn(s.px) ? "● Pixel on" : "○ Pixel off")]) : null,
+          s.auto ? h("p", { class: "small", text: auto[s.k] ? "Auto · " + auto[s.k] : "Manual" }) : null]),
+        h("div", { style: "flex:1 1 240px" }, [inp, h("p", { class: "small", style: "margin-top:6px" }, [h("a", { href: s.ins, target: "_blank", rel: "noopener", text: "Open " + s.name + " insights ↗" })])]),
+        h("div", { style: "display:flex;gap:8px;flex-wrap:wrap" }, [num("n", "Followers", "followers"), num("v", "Views", "views, last 28 days"), num("e", "Interactions", "interactions, last 28 days")]),
+        h("div", { style: "flex:0 0 150px" }, [h("span", { class: "v", style: "font-size:20px;font-weight:700", text: last ? fmt(last.n) : "–" }),
+          h("p", { class: "small " + (diff > 0 ? "good" : ""), text: last ? (diff != null ? (diff >= 0 ? "+" : "") + diff + " since " + prev.d : "on " + last.d) : "No numbers yet" }), spark(hist)])
+      ]);
     });
-    box.appendChild(card("Your social media accounts", "Add each profile link, and today's follower count when you want to track growth. The dashboard shows them all in one place.", rows));
-    box.appendChild(card("Live numbers (next step)", null, [h("p", { class: "small", text: "Automatic followers, reach and post schedules need each platform's permission (Meta for Instagram and Facebook first, then TikTok and LinkedIn) and a small secure server to keep the access keys private. Until then, add the counts above whenever you like." })]));
+    box.appendChild(card("Insights by platform", "Followers, plus views and interactions for the last 28 days. Type today's numbers from each platform's insights page, or let them fill in automatically (below).", rows));
+
+    var ready = [["Instagram + Facebook", !!auto.instagram || !!auto.facebook, "Meta page token"], ["Pinterest", !!auto.pinterest, "Pinterest token"]];
+    box.appendChild(card("Automatic numbers", null, [
+      h("p", { class: "small", style: "margin-bottom:10px", text: "Every morning a private GitHub job reads your numbers and saves them here. The access keys stay as GitHub secrets, never on the website." }),
+      h("div", {}, ready.map(function (r) { return h("div", { class: "row" }, [h("b", { class: "grow", text: r[0] }), r[1] ? pill("good", "Auto") : pill("info", "Needs " + r[2])]); })),
+      h("p", { class: "small", style: "margin-top:10px", text: "TikTok, Snapchat, LinkedIn and X only share numbers with approved apps, so type those in by hand." })
+    ]));
   }
 
   /* =====================================================================

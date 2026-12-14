@@ -5,6 +5,8 @@
   if (window.NodeList && !NodeList.prototype.forEach) NodeList.prototype.forEach = Array.prototype.forEach;   // older phones
   var C = window.PP_CONFIG || {};
   var AR = window.PP_AR || {};
+  // pages that don't load the tracking pixels themselves (e.g. the blog) get them here
+  if (!document.querySelector('script[src*="tracking.js"]')) { var tj = document.createElement("script"); tj.src = "/js/tracking.js?v=2"; document.body.appendChild(tj); }
   var root = document.documentElement;
   var page = document.body.getAttribute("data-page") || "";
   // the policies moved to their own page: old links to the home page section still land there
