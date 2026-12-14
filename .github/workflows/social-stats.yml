@@ -1,0 +1,29 @@
+name: Social numbers
+# Every morning (07:00 Kuwait) save follower, view and interaction counts for the admin panel.
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node _admin/scripts/social-stats.mjs
+        env:
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+          PINTEREST_TOKEN: ${{ secrets.PINTEREST_TOKEN }}
+      - name: Save
+        run: |
+          if git diff --quiet; then echo "No change"; exit 0; fi
+          git config user.name "social-stats bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add _admin/stats.json
+          git commit -m "Social numbers $(date -u +%F)"
+          git push
