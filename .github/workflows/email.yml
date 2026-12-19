@@ -1,0 +1,34 @@
+name: Email marketing
+# Sends what the admin panel scheduled (admin.html → Email marketing) through Brevo,
+# right after each admin publish and every 30 minutes for scheduled emails and open/click numbers.
+on:
+  push:
+    branches: [main]
+    paths: ["_admin/email.json"]
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: email
+  cancel-in-progress: false
+jobs:
+  email:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node _admin/scripts/email-send.mjs
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+      - name: Save
+        run: |
+          if git diff --quiet; then echo "No change"; exit 0; fi
+          git config user.name "email bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add _admin/email.json
+          git commit -m "Email marketing: status update"
+          git pull --rebase origin main && git push

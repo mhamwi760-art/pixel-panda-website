@@ -17,7 +17,7 @@
     { path: "contact.html", name: "Contact", id: "contact", url: "contact.html" },
     { path: "policies.html", name: "Terms & Conditions", id: "policies", url: "policies.html" }
   ];
-  var STATS_FILE = "_admin/stats.json";
+  var STATS_FILE = "_admin/stats.json", EMAIL_FILE = "_admin/email.json";
   var DEFAULT_COLORS = { navy: "#101F3C", orange: "#FF681F", black: "#111111" };
   var COLOR_INFO = [
     ["navy", "Midnight navy (main)", "Dark backgrounds: page tops, bands, Tailored, contact page"],
@@ -193,7 +193,7 @@
         getFile("js/config.js", head), getFile("js/i18n-ar.js", head),
         getFileOr("sitemap.xml", head, ""), getFileOr("robots.txt", head, ""), getFileOr(STATS_FILE, head, "{}"),
         gh("/git/trees/" + head + "?recursive=1"), gh("/commits?sha=" + BRANCH + "&per_page=20").catch(function () { return []; })
-      ].concat(PAGES.map(function (p) { return getFile(p.path, head); }))).then(function (r) {
+      ].concat(PAGES.map(function (p) { return getFile(p.path, head); })).concat([getFileOr(EMAIL_FILE, head, "{}")])).then(function (r) {
         var cfgFile = r[0], i = cfgFile.text.indexOf(START), j = cfgFile.text.indexOf(END);
         if (i < 0 || j < 0) throw new Error("js/config.js is missing the settings markers");
         var cfg = JSON.parse(cfgFile.text.slice(i + START.length, j));
@@ -203,13 +203,15 @@
         var w = {}; try { new Function("window", r[1].text)(w); } catch (e) { w.PP_AR = {}; }
         var tree = {}; (r[5].tree || []).forEach(function (n) { if (n.type === "blob") tree[n.path] = n.size; });
         var stats = {}; try { stats = JSON.parse(r[4].text || "{}"); } catch (e) {}
+        var email = {}; try { email = JSON.parse(r[7 + PAGES.length].text || "{}"); } catch (e) {}
         var pages = {};
         PAGES.forEach(function (p, n) { pages[p.path] = { orig: r[7 + n].text, text: r[7 + n].text }; });
         S = {
           head: head, prefix: cfgFile.text.slice(0, i + START.length), suffix: cfgFile.text.slice(j),
           cfg: cfg, orig: clone(cfg), ar: w.PP_AR || {}, pages: pages, tree: tree, commits: r[6] || [],
           extra: {}, extraOrig: { "sitemap.xml": r[2].text, "robots.txt": r[3].text }, stats: stats, statsOrig: clone(stats),
-          uploads: {}, previews: {}, issues: null, bugs: null
+          uploads: {}, previews: {}, issues: null, bugs: null,
+          email: email, emailOrig: clone(email), emailUploads: {}, emailPreviews: {}
         };
         S.texts = collectTexts();
         runHealth();
@@ -223,7 +225,7 @@
   }
 
   /* ---------- navigation ---------- */
-  var TITLES = { dashboard: "Dashboard", pages: "Pages & content", seo: "SEO", media: "Media", health: "Health & issues", bugs: "Bug reports", history: "History & undo", tracking: "Pixels & tracking", payments: "Payments", social: "Social media", settings: "Brand & settings" };
+  var TITLES = { dashboard: "Dashboard", pages: "Pages & content", seo: "SEO", media: "Media", health: "Health & issues", bugs: "Bug reports", history: "History & undo", tracking: "Pixels & tracking", payments: "Payments", social: "Social media", email: "Email marketing", settings: "Brand & settings" };
   function go(v) {
     view = v;
     document.querySelectorAll("[data-view]").forEach(function (b) { if (b.getAttribute("data-view") === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
@@ -233,12 +235,21 @@
     if (v === "dashboard") renderDashboard();
     if (v === "bugs" && S && !S.bugs) loadBugs();
     if (v === "health") renderHealth();
+    if (v === "email" && emailUI) { emailUI.reset(); emailUI.render(); }
     window.scrollTo(0, 0);
   }
   document.querySelectorAll("[data-view]").forEach(function (b) { b.addEventListener("click", function () { go(b.getAttribute("data-view")); }); });
   $("menuBtn").addEventListener("click", function () { var o = $("side").classList.toggle("open"); $("menuBtn").setAttribute("aria-expanded", o ? "true" : "false"); });
   function panel(v) { var s = document.querySelector('[data-v="' + v + '"]'); s.innerHTML = ""; return s; }
-  function renderAll() { renderDashboard(); renderPages(); renderSeo(); renderMedia(); renderHealth(); renderBugs(); renderHistory(); renderTracking(); renderPayments(); renderSocial(); renderSettings(); refresh(); }
+  function renderAll() { renderDashboard(); renderPages(); renderSeo(); renderMedia(); renderHealth(); renderBugs(); renderHistory(); renderTracking(); renderPayments(); renderSocial(); if (emailUI) emailUI.render(); renderSettings(); refresh(); }
+  var emailUI = window.PP_EMAIL_ADMIN && window.PP_EMAIL ? window.PP_EMAIL_ADMIN({
+    h: h, card: card, btn: btn, pill: pill, field: field, panel: panel, ago: ago, resize: resize,
+    S: function () { return S; }, refresh: refresh, note: function (t) { setMsg(t, "has"); }
+  }) : null;
+  function emailFiles() {      // pictures uploaded in the email editor that an email still uses
+    var used = JSON.stringify(S.email || {});
+    return Object.keys(S.emailUploads).filter(function (p) { return used.indexOf(p) >= 0; });
+  }
 
   /* ---------- change tracking ---------- */
   var AREA = {
@@ -252,7 +263,7 @@
     seo: function (k) { return k === "seo"; },
     payments: function (k) { return k === "payments"; }
   };
-  var AREA_VIEW = { packages: "pages", contact: "pages", text: "pages", images: "media", colours: "settings", pixels: "tracking", "social links": "social", seo: "seo", payments: "payments", "page code": "pages", "site files": "health", "social stats": "social" };
+  var AREA_VIEW = { packages: "pages", contact: "pages", text: "pages", images: "media", colours: "settings", pixels: "tracking", "social links": "social", seo: "seo", payments: "payments", "page code": "pages", "site files": "health", "social stats": "social", email: "email" };
   function pagesChanged() { return PAGES.filter(function (p) { return S.pages[p.path].text !== S.pages[p.path].orig; }); }
   function usedUploads() {
     var used = {};
@@ -268,6 +279,7 @@
     if (pagesChanged().length) out.push("page code");
     if (Object.keys(S.extra).length) out.push("site files");
     if (!same(S.stats, S.statsOrig)) out.push("social stats");
+    if (!same(S.email, S.emailOrig)) out.push("email");
     return out;
   }
   function refresh() {
@@ -1063,7 +1075,7 @@
   /* ---------- discard ---------- */
   $("discard").addEventListener("click", function () {
     if (!confirm("Throw away all changes that are not published?")) return;
-    S.cfg = clone(S.orig); S.uploads = {}; S.previews = {}; S.extra = {}; S.stats = clone(S.statsOrig);
+    S.cfg = clone(S.orig); S.uploads = {}; S.previews = {}; S.extra = {}; S.stats = clone(S.statsOrig); S.email = clone(S.emailOrig); S.emailUploads = {}; S.emailPreviews = {};
     PAGES.forEach(function (p) { S.pages[p.path].text = S.pages[p.path].orig; });
     runHealth(); renderAll(); go(view);
   });
@@ -1084,6 +1096,8 @@
       usedUploads().forEach(function (p) { files.push({ path: p, b64: S.uploads[p] }); });
       Object.keys(S.extra).forEach(function (p) { files.push({ path: p, b64: textToB64(S.extra[p]) }); });
       if (!same(S.stats, S.statsOrig)) files.push({ path: STATS_FILE, b64: textToB64(JSON.stringify(S.stats, null, 1) + "\n") });
+      if (!same(S.email, S.emailOrig)) files.push({ path: EMAIL_FILE, b64: textToB64(JSON.stringify(S.email, null, 1) + "\n") });
+      emailFiles().forEach(function (p) { files.push({ path: p, b64: S.emailUploads[p] }); });
       PAGES.forEach(function (p) {
         var t = S.pages[p.path].text;
         if (cfgChanged && window.PP_PRERENDER) t = window.PP_PRERENDER(t, S.cfg);   // numbers, portfolio and structured data written into the HTML for search engines

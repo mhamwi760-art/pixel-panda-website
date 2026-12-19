@@ -1,0 +1,14 @@
+{
+ "settings": {
+  "senderName": "The Panda Paw",
+  "senderEmail": "",
+  "replyTo": "thepandapaw0@outlook.com",
+  "testEmail": ""
+ },
+ "lists": {},
+ "brevo": {
+  "connected": false,
+  "checked": "2026-12-19T15:00:42.574Z"
+ },
+ "campaigns": []
+}
